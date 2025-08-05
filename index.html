@@ -1,0 +1,593 @@
+<!DOCTYPE html><html lang="zh-TW"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calvin & Yannes - Days 100</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Noto+Sans+TC:wght@300;400;500&display=swap');
+        
+        :root {
+            --primary-purple: #6B46C1;
+            --light-purple: #E9D5FF;
+            --gold: #FFD700;
+            --dark-purple: #4C1D95;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #1a0033 0%, #330066 50%, #4d0099 100%);
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        .handwriting {
+            font-family: 'Dancing Script', cursive;
+        }
+        
+        /* 背景相片 */
+        .background-photos {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        .bg-photo {
+            position: absolute;
+            background: white;
+            padding: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            transition: all 1s ease;
+            border-radius: 8px;
+        }
+        
+        .bg-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 5px;
+            filter: brightness(0.9) contrast(1.1);
+        }
+        
+        .bg-photo.show {
+            opacity: 0.85;
+        }
+        
+        /* 相片1 - 左上 */
+        .bg-photo:nth-child(1) {
+            width: 280px;
+            height: 200px;
+            top: 8%;
+            left: 5%;
+            transform: rotate(-8deg);
+        }
+        
+        /* 相片2 - 右上 */
+        .bg-photo:nth-child(2) {
+            width: 320px;
+            height: 240px;
+            top: 12%;
+            right: 8%;
+            transform: rotate(5deg);
+        }
+        
+        /* 相片3 - 左下 */
+        .bg-photo:nth-child(3) {
+            width: 300px;
+            height: 220px;
+            bottom: 15%;
+            left: 6%;
+            transform: rotate(3deg);
+        }
+        
+        /* 相片4 - 右下 */
+        .bg-photo:nth-child(4) {
+            width: 340px;
+            height: 260px;
+            bottom: 10%;
+            right: 5%;
+            transform: rotate(-6deg);
+        }
+        
+        /* 主要內容區 */
+        .main-container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        /* 信封容器 */
+        .envelope-wrapper {
+            position: relative;
+            transition: all 0.8s ease;
+        }
+        
+        .envelope-wrapper.opened {
+            opacity: 0;
+            transform: scale(0.8) translateY(-50px);
+            pointer-events: none;
+        }
+        
+        /* 信封樣式 */
+        .envelope {
+            width: 500px;
+            height: 300px;
+            background: linear-gradient(135deg, #f8f8ff 0%, #e6e6fa 100%);
+            position: relative;
+            cursor: pointer;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+            transition: all 0.4s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .envelope:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* 信封蓋子 */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 0;
+            border-left: 250px solid transparent;
+            border-right: 250px solid transparent;
+            border-top: 150px solid #ddd6f3;
+            transform-origin: top center;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 3;
+        }
+        
+        /* 鼠標懸停時信封蓋子微微打開 */
+        .envelope:hover .envelope-flap {
+            transform: rotateX(-25deg);
+        }
+        
+        .envelope-wrapper.opened .envelope-flap {
+            transform: rotateX(-180deg);
+        }
+        
+        /* 信紙容器 */
+        .letter-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease;
+        }
+        
+        .letter-container.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        /* 信紙 */
+        .letter-paper {
+            width: 600px;
+            height: 800px;
+            background: linear-gradient(to bottom, #fffef5 0%, #fff9e6 100%);
+            padding: 60px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            transform: scale(0) rotate(5deg);
+            transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 3px solid var(--gold);
+            border-radius: 10px;
+            overflow-y: auto;
+            max-height: 90vh;
+            position: relative;
+        }
+        
+        .letter-container.show .letter-paper {
+            transform: scale(1) rotate(0deg);
+        }
+        
+        /* 關閉按鈕 */
+        .close-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background: var(--primary-purple);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+            font-size: 24px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .close-button:hover {
+            background: var(--dark-purple);
+            transform: scale(1.1) rotate(90deg);
+        }
+        
+        /* 信紙裝飾 */
+        .letter-decoration {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+        
+        .letter-decoration::before,
+        .letter-decoration::after {
+            content: "✦";
+            position: absolute;
+            color: var(--gold);
+            font-size: 30px;
+            opacity: 0.5;
+        }
+        
+        .letter-decoration::before {
+            top: 20px;
+            left: 20px;
+        }
+        
+        .letter-decoration::after {
+            bottom: 20px;
+            right: 20px;
+        }
+        
+        /* 信件內容 */
+        .letter-header {
+            text-align: center;
+            margin-bottom: 40px;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .letter-header h2 {
+            font-size: 48px;
+            color: var(--primary-purple);
+            margin-bottom: 10px;
+        }
+        
+        .letter-header p {
+            font-size: 18px;
+            color: #666;
+        }
+        
+        .letter-content {
+            line-height: 2;
+            color: #333;
+            font-size: 18px;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .letter-content p {
+            margin-bottom: 20px;
+            text-indent: 2em;
+        }
+        
+        .letter-signature {
+            text-align: right;
+            margin-top: 40px;
+            font-size: 24px;
+            color: var(--primary-purple);
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        /* 內容顯示動畫類 */
+        .show-content .letter-header {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.8s ease 0.5s;
+        }
+        
+        .show-content .letter-content {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.8s ease 1s;
+        }
+        
+        .show-content .letter-signature {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.8s ease 1.5s;
+        }
+        
+        /* 愛心動畫 */
+        .floating-hearts {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 5;
+        }
+        
+        .heart {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: rgba(255, 182, 193, 0.8);
+            transform: rotate(-45deg);
+            animation: float 8s infinite ease-in-out;
+            opacity: 0;
+        }
+        
+        .heart::before,
+        .heart::after {
+            content: '';
+            width: 30px;
+            height: 30px;
+            position: absolute;
+            background: rgba(255, 182, 193, 0.8);
+            border-radius: 50%;
+        }
+        
+        .heart::before {
+            top: -15px;
+            left: 0;
+        }
+        
+        .heart::after {
+            left: 15px;
+            top: 0;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(-45deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(-45deg);
+                opacity: 0;
+            }
+        }
+        
+        /* 響應式設計 */
+        @media (max-width: 768px) {
+            .envelope {
+                width: 350px;
+                height: 200px;
+            }
+            
+            .envelope-flap {
+                border-left-width: 175px;
+                border-right-width: 175px;
+                border-top-width: 100px;
+            }
+            
+            .envelope:hover .envelope-flap {
+                transform: rotateX(-20deg);
+            }
+            
+            .letter-paper {
+                width: 90vw;
+                height: 80vh;
+                padding: 30px;
+            }
+            
+            .letter-header h2 {
+                font-size: 32px;
+            }
+            
+            .letter-content {
+                font-size: 16px;
+            }
+            
+            .bg-photo:nth-child(1) { width: 180px; height: 130px; }
+            .bg-photo:nth-child(2) { width: 200px; height: 150px; }
+            .bg-photo:nth-child(3) { width: 190px; height: 140px; }
+            .bg-photo:nth-child(4) { width: 210px; height: 160px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景相片 -->
+    <div class="background-photos">
+        <div class="bg-photo">
+            <img src="/public/1.jpeg" style="object-position: 100% 30%;" alt="相片1">
+        </div>
+        <div class="bg-photo">
+            <img src="/public/2.jpeg" alt="相片2">
+        </div>
+        <div class="bg-photo">
+            <img src="/public/3.jpeg" alt="相片3">
+        </div>
+        <div class="bg-photo">
+            <img src="/public/4.jpeg" style="object-position: 100% 90%;" alt="相片4">
+        </div>
+    </div>
+    
+    <!-- 漂浮愛心 -->
+    <div class="floating-hearts" id="floatingHearts"></div>
+    
+    <!-- 主要內容 -->
+    <div class="main-container">
+        <div class="envelope-wrapper" id="envelopeWrapper">
+            <div class="envelope" id="envelope">
+                <div class="envelope-flap"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 信紙容器 -->
+    <div class="letter-container" id="letterContainer">
+        <div class="letter-paper" id="letterPaper">
+            <div class="close-button" id="closeButton">×</div>
+            <div class="letter-decoration"></div>
+            
+            <div class="letter-header">
+                <h2 class="handwriting">親愛的小胖豬 🐷</h2>
+                <p>我們的第 100 天紀念日</p>
+            </div>
+            
+            <div class="letter-content">
+                <p>時光飛逝，轉眼間我們已經攜手走過了一百個日日夜夜。每一個清晨的第一縷陽光，都因為有你而顯得格外溫暖；每一個夜晚的星空，都因為與你分享而變得更加璀璨。</p>
+                
+                <p>還記得我們初次相遇時的情景嗎？那時的我不會想到，眼前的你會成為我生命中最重要的人。但這些日子以來，你用你的溫柔、善良和陪伴，悄悄地改變了我的生活。我開始期待每一天，期待我們的未來，因為每一天都有你在身邊。 我們之間總是充滿了歡笑和甜蜜，讓我覺得自己是世上最幸福的人。</p>
+                
+                <p>這一百天裡，我們一起經歷了許多美好的時光。還記得那一天長洲的日落十分美麗，但我覺得最讓我難忘的景色是你的笑容。還有我們在澳門享用自助餐，入住五星級酒店，你那開心的模樣，每次想起都讓我覺得滿心溫暖。一起在深圳製作的陶瓷，見證著我們的默契與愛。當然，還有迪士尼樂園的冒險，我們像孩子一樣玩樂，留下了很多難忘的照片和回憶。這些記憶都已經成為我一生的寶物，在我腦海中永不褪色。</p>
+                
+                <p>謝謝你，讓我成為你的另一半，讓我感受到愛的溫暖與幸福。未來的每一天，我都會更加珍惜你，努力成為一個值得你依靠的人。無論是陽光燦爛的日子，還是偶爾會有風雨的時候，我都希望可以一直陪著你，守護你，並讓你感到安心和快樂。</p>
+                
+                <p class="letter-signature handwriting">
+                    永遠愛你的小胖熊 🐻<br>
+                    2025.8.8
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 立即顯示信封
+            setTimeout(() => {
+                startAnimations();
+                showBackgroundPhotos();
+            }, 300);
+            
+            // 創建漂浮愛心
+            createFloatingHearts();
+            
+            // 信封點擊事件
+            const envelope = document.getElementById('envelope');
+            const envelopeWrapper = document.getElementById('envelopeWrapper');
+            const letterContainer = document.getElementById('letterContainer');
+            const letterPaper = document.getElementById('letterPaper');
+            const closeButton = document.getElementById('closeButton');
+            let isOpened = false;
+            
+            function openEnvelope() {
+                if (!isOpened) {
+                    envelopeWrapper.classList.add('opened');
+                    isOpened = true;
+                    
+                    // 顯示信紙
+                    setTimeout(() => {
+                        letterContainer.classList.add('show');
+                        setTimeout(() => {
+                            letterPaper.classList.add('show-content');
+                        }, 500);
+                    }, 600);
+                }
+            }
+            
+            function closeLetter() {
+                letterContainer.classList.remove('show');
+                letterPaper.classList.remove('show-content');
+                
+                setTimeout(() => {
+                    envelopeWrapper.classList.remove('opened');
+                    isOpened = false;
+                }, 800);
+            }
+            
+            envelope.addEventListener('click', openEnvelope);
+            closeButton.addEventListener('click', closeLetter);
+        });
+        
+        // 入場動畫
+        function startAnimations() {
+            gsap.from(".envelope-wrapper", {
+                opacity: 0,
+                y: 100,
+                duration: 1.5,
+                ease: "power3.out"
+            });
+        }
+        
+        // 顯示背景相片
+        function showBackgroundPhotos() {
+            const photos = document.querySelectorAll('.bg-photo');
+            photos.forEach((photo, index) => {
+                setTimeout(() => {
+                    photo.classList.add('show');
+                    
+                    // 添加輕微的浮動動畫
+                    gsap.to(photo, {
+                        y: "random(-15, 15)",
+                        x: "random(-10, 10)",
+                        rotation: "+=random(-3, 3)",
+                        duration: "random(6, 10)",
+                        repeat: -1,
+                        yoyo: true,
+                        ease: "sine.inOut"
+                    });
+                }, index * 400);
+            });
+        }
+        
+        // 創建漂浮愛心
+        function createFloatingHearts() {
+            const container = document.getElementById('floatingHearts');
+            
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.style.left = Math.random() * window.innerWidth + 'px';
+                heart.style.animationDelay = '0s';
+                heart.style.animationDuration = (Math.random() * 3 + 5) + 's';
+                
+                container.appendChild(heart);
+                
+                // 動畫結束後移除
+                setTimeout(() => {
+                    heart.remove();
+                }, 8000);
+            }, 3000);
+        }
+        
+        // 視差效果
+        window.addEventListener('mousemove', (e) => {
+            const mouseX = e.clientX / window.innerWidth - 0.5;
+            const mouseY = e.clientY / window.innerHeight - 0.5;
+            
+            const photos = document.querySelectorAll('.bg-photo.show');
+            photos.forEach((photo, index) => {
+                const speed = (index + 1) * 0.3;
+                gsap.to(photo, {
+                    x: `+=${mouseX * speed * 15}`,
+                    y: `+=${mouseY * speed * 15}`,
+                    duration: 1.5,
+                    ease: "power2.out"
+                });
+            });
+        });
+    </script>
+
+
+</body></html>
